@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>__TITULO__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --ground:#041A18; --ground-deep:#020F0E; --surface:#08241F;
+    --line:#16453B; --line-soft:#0F332C;
+    --accent:#7CC866; --accent-hi:#B6F09A;
+    --text:#E9F3EA; --text-2:#B3C9BB; --muted:#7E9A8C; --erro:#E8865B;
+    --display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+    --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,"Courier New",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--ground-deep);color:var(--text);
+    font-family:var(--body);-webkit-font-smoothing:antialiased;
+  }
+  #gate{
+    min-height:100%;display:grid;place-items:center;padding:24px;
+    background:
+      radial-gradient(46% 38% at 26% 22%,rgba(124,200,102,.20),transparent 70%),
+      radial-gradient(56% 46% at 88% 6%,rgba(67,152,61,.14),transparent 72%),
+      var(--ground);
+  }
+  .card{
+    width:100%;max-width:420px;background:var(--surface);
+    border:1px solid var(--line-soft);border-radius:20px;
+    padding:clamp(26px,5vw,38px);
+  }
+  .card img{width:150px;display:block;margin:0 0 26px;mix-blend-mode:lighten}
+  .eyebrow{
+    font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 .55rem;
+  }
+  h1{
+    font-family:var(--display);font-weight:800;letter-spacing:-.02em;line-height:1.15;
+    font-size:1.6rem;margin:0 0 .7rem;text-wrap:balance;
+  }
+  .card p{margin:0 0 1.5rem;color:var(--text-2);font-size:.94rem;line-height:1.6}
+  label{
+    display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:.5rem;
+  }
+  input{
+    width:100%;background:var(--ground-deep);border:1px solid var(--line);
+    border-radius:11px;padding:.85rem 1rem;color:var(--text);
+    font-family:var(--mono);font-size:1rem;letter-spacing:.05em;
+  }
+  input:focus{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+  button{
+    width:100%;margin-top:1rem;background:var(--accent);color:#052018;border:0;
+    border-radius:999px;padding:.9rem 1.5rem;font-family:var(--body);font-weight:600;
+    font-size:1rem;cursor:pointer;transition:background .18s ease,transform .18s ease;
+  }
+  button:hover:not(:disabled){background:var(--accent-hi);transform:translateY(-1px)}
+  button:disabled{opacity:.6;cursor:progress}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent-hi);outline-offset:3px}
+  .msg{margin:1rem 0 0;font-size:.88rem;min-height:1.3em;color:var(--erro)}
+  .msg[data-state="ok"]{color:var(--accent)}
+  .fine{
+    margin:1.9rem 0 0;padding-top:1.3rem;border-top:1px solid var(--line-soft);
+    font-size:.8rem;color:var(--muted);line-height:1.55;
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="gate">
+  <form class="card" id="form" autocomplete="off">
+    <img src="../assets/leafcode-logo.webp" alt="Leaf Code">
+    <p class="eyebrow">Acesso restrito</p>
+    <h1>__CLIENTE__</h1>
+    <p>Esta proposta é privada. Digite a senha que a Leaf Code enviou para você no WhatsApp.</p>
+
+    <label for="senha">Senha</label>
+    <input id="senha" name="senha" type="password" inputmode="text"
+           autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    <button type="submit" id="btn">Abrir proposta</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+
+    <p class="fine">Perdeu a senha? Chame a Leaf Code no WhatsApp e a gente reenvia.</p>
+  </form>
+</main>
+
+<script>
+(function () {
+  var PAYLOAD = __PAYLOAD__;
+  var CHAVE_MEM = "leafcode:proposta:__TITULO__";
+
+  var form = document.getElementById("form");
+  var campo = document.getElementById("senha");
+  var btn = document.getElementById("btn");
+  var msg = document.getElementById("msg");
+
+  function b64(s) {
+    var bin = atob(s), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function lembrar(senha) {
+    try { sessionStorage.setItem(CHAVE_MEM, senha); } catch (e) {}
+  }
+
+  function lembrada() {
+    try { return sessionStorage.getItem(CHAVE_MEM); } catch (e) { return null; }
+  }
+
+  async function abrir(senha) {
+    var base = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(senha), "PBKDF2", false, ["deriveKey"]
+    );
+    var chave = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(PAYLOAD.salt), iterations: PAYLOAD.kdf.iter, hash: PAYLOAD.kdf.hash },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]
+    );
+    var claro = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: b64(PAYLOAD.iv) }, chave, b64(PAYLOAD.data)
+    );
+    return new TextDecoder().decode(claro);
+  }
+
+  function render(html) {
+    document.getElementById("gate").remove();
+    document.body.insertAdjacentHTML("afterbegin", html);
+    document.body.style.background = "";
+    window.scrollTo(0, 0);
+  }
+
+  async function tentar(senha, silencioso) {
+    btn.disabled = true;
+    msg.removeAttribute("data-state");
+    msg.textContent = silencioso ? "" : "Abrindo…";
+    try {
+      var html = await abrir(senha);
+      lembrar(senha);
+      msg.setAttribute("data-state", "ok");
+      msg.textContent = "Pronto.";
+      render(html);
+      return true;
+    } catch (e) {
+      if (!silencioso) {
+        msg.textContent = "Senha incorreta. Confira a mensagem do WhatsApp e tente de novo.";
+        campo.select();
+      } else {
+        msg.textContent = "";
+      }
+      btn.disabled = false;
+      return false;
+    }
+  }
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (campo.value) tentar(campo.value, false);
+  });
+
+  if (!window.crypto || !crypto.subtle) {
+    msg.textContent = "Este navegador não abre a proposta. Tente pelo Chrome ou Safari atualizado.";
+    btn.disabled = true;
+    return;
+  }
+
+  var anterior = lembrada();
+  if (anterior) tentar(anterior, true);
+})();
+</script>
+</body>
+</html>
