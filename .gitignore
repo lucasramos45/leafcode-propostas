@@ -1,0 +1,17 @@
+# Fonte em texto claro das propostas — contém valores e dados do cliente em aberto.
+# Nunca versionar: o repositório é público.
+/src/
+*.plain.html
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistema operacional / editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

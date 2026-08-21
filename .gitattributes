@@ -1,0 +1,4 @@
+# O repositorio guarda os arquivos exatamente como estao: nada de conversao de
+# fim de linha entre Windows e Linux, que quebraria a comparacao dos HTML gerados.
+* -text
+*.webp binary
