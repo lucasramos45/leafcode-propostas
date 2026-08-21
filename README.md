@@ -28,6 +28,7 @@ repositório privado.
 ```
 .
 ├── index.html                    página de entrada, sem dado de cliente nenhum
+├── publicar.ps1                  cria o repo, faz o push e liga o Pages (uso único)
 ├── assets/
 │   ├── leafcode-logo.webp        logo horizontal
 │   └── leafcode-icone.webp       ícone da folha
@@ -83,6 +84,20 @@ git push
 ```
 
 O GitHub Pages republica em cerca de um minuto.
+
+## Primeira publicação
+
+O histórico deste repositório nasceu fora do Windows, então a configuração inicial
+vem empacotada em `leafcode-propostas.bundle`, ao lado da pasta do projeto. Para
+restaurar o histórico, criar o repositório no GitHub e ligar o Pages de uma vez:
+
+```powershell
+cd "D:\01 Projetos\leafcode-propostas"
+.\publicar.ps1
+```
+
+Precisa do [GitHub CLI](https://cli.github.com/) autenticado (`gh auth login`).
+Depois dessa primeira vez, o fluxo é o `git push` normal.
 
 ## Propostas ativas
 
