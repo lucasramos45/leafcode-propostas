@@ -120,11 +120,13 @@ removê-la do arquivo não basta. O procedimento é trocar a senha, recifrar a
 página e limpar o histórico:
 
 ```powershell
-.\rotacionar.ps1
+.\rotacionar.ps1 -Antiga "a_senha_que_vazou"
 ```
 
-O script commita a correção, apaga a string antiga de todos os commits, confere
-que ela não sobrou em lugar nenhum e faz force push. Quem clonou o repositório
+O script commita a correção, apaga a string antiga de todos os commits, descarta
+o backup que o `filter-branch` cria em `refs/original/`, confere que ela não
+sobrou em lugar nenhum e faz force push. A senha vai por parâmetro justamente
+para não ficar escrita dentro do script, que é versionado. Quem clonou o repositório
 antes da limpeza continua com a cópia antiga — por isso o que realmente protege
 é a troca da senha, não a limpeza do histórico.
 
