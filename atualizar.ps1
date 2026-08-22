@@ -81,7 +81,7 @@ Write-Host " Publicado. O Pages republica em cerca de 1 minuto:"
 Write-Host ""
 Write-Host "   $Link" -ForegroundColor Cyan
 Write-Host ""
-Write-Host " Senha: SUA_SENHA"
+Write-Host " A senha esta em SENHAS.local.md (fora do versionamento)."
 Write-Host "=======================================================`n" -ForegroundColor Green
 Write-Host "Sobrou a pasta .git\refs\original do filter-branch." -ForegroundColor DarkGray
 Write-Host "Pode apagar: Remove-Item -Recurse -Force .git\refs\original" -ForegroundColor DarkGray

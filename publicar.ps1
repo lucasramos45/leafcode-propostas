@@ -57,7 +57,7 @@ if ($TemHistorico) {
 
 git config core.autocrlf false
 git config user.name  "Lucas Ramos"
-git config user.email "desenvolvimento@facilinfoma.com.br"
+git config user.email "bezerralucasvincios@gmail.com"
 
 # ------------------------------------------------------- 2. arvore de trabalho
 Write-Host "`n[2/5] Estado dos arquivos" -ForegroundColor Green
@@ -119,6 +119,6 @@ Write-Host " Pronto. O link entra no ar em cerca de 1 minuto:"
 Write-Host ""
 Write-Host "   $Link" -ForegroundColor Cyan
 Write-Host ""
-Write-Host " Senha da proposta: SUA_SENHA"
+Write-Host " A senha esta em SENHAS.local.md (fora do versionamento)."
 Write-Host " Mande o link e a senha em mensagens separadas."
 Write-Host "=======================================================`n" -ForegroundColor Green

@@ -20,8 +20,19 @@ pedir de novo a cada recarregamento.
 
 Isso não substitui autenticação de verdade — quem tem a senha tem acesso, e quem
 tiver o arquivo pode tentar quebrá-la por força bruta. Para uma proposta comercial
-com validade de 15 dias, é proteção mais que suficiente. Para dados sensíveis, use
-repositório privado.
+com validade de poucas semanas, é proteção mais que suficiente. Para dados
+sensíveis, use repositório privado.
+
+## Regra número um
+
+**Nada versionado pode conter uma senha, nem em exemplo de comando.** O
+repositório é público e o histórico do git guarda tudo para sempre: uma senha
+commitada por engano continua acessível mesmo depois de removida do arquivo. Os
+exemplos deste README usam `SUA_SENHA` de propósito.
+
+O mesmo vale para dado de cliente — nome, telefone, e-mail, valores. Isso existe
+só dentro do arquivo cifrado e do `src/`, que não é versionado. Nem o README nem
+os scripts citam cliente nenhum pelo nome.
 
 ## Estrutura
 
@@ -29,13 +40,16 @@ repositório privado.
 .
 ├── index.html                    página de entrada, sem dado de cliente nenhum
 ├── publicar.ps1                  cria o repo, faz o push e liga o Pages (uso único)
+├── atualizar.ps1                 commita, corrige a autoria e publica
+├── rotacionar.ps1                troca senha exposta e limpa o histórico
+├── SENHAS.local.md               senhas das propostas — NÃO versionado
 ├── assets/
 │   ├── leafcode-logo.webp        logo horizontal
 │   └── leafcode-icone.webp       ícone da folha
-├── essencias-e-mimos/
+├── <cliente>/
 │   └── index.html                proposta publicada (cifrada)
 ├── src/                          fonte em texto claro — NÃO versionado
-│   └── essencias-e-mimos.html
+│   └── <cliente>.html
 └── tools/
     ├── encrypt.py                empacota a fonte na página com senha
     └── gate.template.html        tela de acesso + rotina de decifragem
@@ -58,19 +72,19 @@ mais o markup, sem `<html>`, `<head>` ou `<body>`; a tela de acesso fornece o
 documento. Depois gere a versão cifrada:
 
 ```bash
-python tools/encrypt.py src/essencias-e-mimos.html "SUA_SENHA" \
-  --out essencias-e-mimos/index.html \
-  --titulo "Proposta Essencias e Mimos" \
-  --cliente "Essências e Mimos"
+python tools/encrypt.py src/<cliente>.html "SUA_SENHA" \
+  --out <cliente>/index.html \
+  --titulo "Proposta <Cliente>" \
+  --cliente "<Cliente>"
 ```
 
-| Argumento   | Para que serve                                              |
-|-------------|-------------------------------------------------------------|
-| `entrada`   | HTML da proposta em texto claro                             |
-| `senha`     | senha que o cliente vai digitar                             |
-| `--out`     | caminho do arquivo publicado                                |
-| `--titulo`  | título da aba do navegador                                  |
-| `--cliente` | nome exibido na tela de acesso                              |
+| Argumento   | Para que serve                                                |
+|-------------|---------------------------------------------------------------|
+| `entrada`   | HTML da proposta em texto claro                               |
+| `senha`     | senha que o cliente vai digitar — anote em `SENHAS.local.md`  |
+| `--out`     | caminho do arquivo publicado                                  |
+| `--titulo`  | título da aba do navegador                                    |
+| `--cliente` | nome exibido na tela de acesso                                |
 
 O template da tela de acesso busca a logo em `../assets/leafcode-logo.webp`, ou
 seja, espera que a proposta fique em uma pasta um nível abaixo da raiz.
@@ -78,8 +92,8 @@ seja, espera que a proposta fique em uma pasta um nível abaixo da raiz.
 Commite e publique:
 
 ```bash
-git add essencias-e-mimos/index.html
-git commit -m "feat(essencias-e-mimos): atualiza valores da etapa Catálogo"
+git add <cliente>/index.html
+git commit -m "feat(<cliente>): atualiza valores da proposta"
 git push
 ```
 
@@ -99,13 +113,30 @@ cd "D:\01 Projetos\leafcode-propostas"
 Precisa do [GitHub CLI](https://cli.github.com/) autenticado (`gh auth login`).
 Depois dessa primeira vez, o fluxo é o `git push` normal.
 
-## Propostas ativas
+## Se uma senha vazar
 
-| Cliente             | Link                                    | Validade   |
-|---------------------|-----------------------------------------|------------|
-| Essências e Mimos   | `/essencias-e-mimos/`                   | 05/09/2026 |
+Uma senha que chegou a ser commitada está no histórico público para sempre, e
+removê-la do arquivo não basta. O procedimento é trocar a senha, recifrar a
+página e limpar o histórico:
 
-As senhas não ficam neste repositório. Guarde-as no seu gerenciador de senhas.
+```powershell
+.\rotacionar.ps1
+```
+
+O script commita a correção, apaga a string antiga de todos os commits, confere
+que ela não sobrou em lugar nenhum e faz force push. Quem clonou o repositório
+antes da limpeza continua com a cópia antiga — por isso o que realmente protege
+é a troca da senha, não a limpeza do histórico.
+
+## Senhas
+
+Ficam em `SENHAS.local.md`, na raiz da pasta local. Esse arquivo está no
+`.gitignore` e nunca sobe para o GitHub — confira com
+`git check-ignore -v SENHAS.local.md` se tiver dúvida.
+
+Ele só existe nesta máquina e não está em backup nenhum: mantenha uma cópia no
+gerenciador de senhas, porque sem a senha a proposta publicada é ilegível até
+para você.
 
 ## Convenções
 
@@ -113,7 +144,7 @@ Commits seguem [Conventional Commits](https://www.conventionalcommits.org/pt-br/
 com o escopo no cliente ou na área do projeto:
 
 ```
-feat(essencias-e-mimos): publica proposta com acesso por senha
+feat(<cliente>): publica proposta com acesso por senha
 fix(tools): corrige derivação da chave em navegador antigo
 docs: documenta o fluxo de publicação
 chore: atualiza dependências

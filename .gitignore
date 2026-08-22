@@ -3,6 +3,11 @@
 /src/
 *.plain.html
 
+# Senhas das propostas. Ficam só na máquina da Leaf Code.
+/SENHAS.local.md
+*.local.md
+senhas.txt
+
 # Python
 __pycache__/
 *.pyc
